@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>협약사 낙찰 분석 · POUR 공고문 대시보드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1A3B5D;--navy-dk:#0f2440;--navy-lt:#eef3f9;--orange:#E87722;--orange-dk:#a9530c;--orange-pa:#fff6ee;--orange-bd:#fdd8b0;--gray:#f4f6f9;--line:#e1e6ee;--txt:#5a6678}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--gray);color:var(--navy);font-size:14px;line-height:1.55;word-break:keep-all}
+button,input,select{font-family:inherit;color:inherit}
+.hdr{background:var(--navy-dk);color:#fff;padding:12px 24px}
+.hdr-in,.wrap{max-width:1240px;margin:0 auto}
+.hdr-in{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hdr h1{font-size:19px;font-weight:700}
+.hdr a{color:#cfe0f2;font-size:13px;text-decoration:none}.hdr a:hover{text-decoration:underline}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:#b9cde3}
+.wrap{padding:16px 24px 40px}
+.btn{font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--orange);color:var(--orange-dk)}.btn:disabled{opacity:.4;cursor:default}
+.partial{display:flex;gap:10px;align-items:flex-start;background:var(--orange-pa);border:1px solid var(--orange-bd);border-radius:10px;padding:9px 14px;margin-bottom:14px;font-size:13px}
+.partial .chip{background:var(--orange-dk);color:#fff;border-radius:6px;padding:1px 9px;font-weight:700;white-space:nowrap}
+.err{background:#fdecec;border:1px solid #e89a9a;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-top:5px solid #8793a5;border-radius:12px;padding:16px 20px;text-align:left;cursor:pointer;display:block}
+.kpi:hover{box-shadow:0 6px 22px rgba(26,59,93,.13)}
+.kpi.pour{border-top-color:var(--orange)}.kpi.other{border-top-color:var(--navy)}
+.kpi .k{display:block;font-size:15px;font-weight:700}.kpi .v{display:inline-block;font-size:40px;font-weight:900;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:10px}
+.kpi.pour .v{color:var(--orange-dk)}
+.kpi .n{font-size:18px;font-weight:700;white-space:nowrap}.kpi .s{display:block;font-size:12px;color:var(--txt);margin-top:2px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--navy);margin-bottom:14px}
+.tab{border:1px solid var(--line);border-bottom:none;background:#fff;border-radius:10px 10px 0 0;font-size:15px;font-weight:700;padding:10px 30px;cursor:pointer;color:var(--txt)}
+.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.search{flex:1;min-width:220px;max-width:420px;font-size:15px;padding:9px 14px;border:1.5px solid #bcc7d6;border-radius:9px;background:#fff}
+.search:focus{outline:2px solid var(--orange);border-color:transparent}
+details.fold{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+details.fold>summary{cursor:pointer;padding:8px 14px;font-size:13px;font-weight:600;color:var(--txt)}
+details.fold>.in{padding:4px 14px 14px;border-top:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding-top:8px}
+.fgrid label{display:block;font-size:12px;color:var(--txt);font-weight:600;margin-bottom:2px}
+.fgrid select,.fgrid input{width:100%;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fffbe8;border:1px solid #f0dc8c;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.chips span{background:#fff;border:1px solid #e6d27c;border-radius:20px;padding:1px 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.card>h2{font-size:15px;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.card>h2 small{font-weight:500;color:var(--txt);font-size:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:#f7f9fc;color:var(--txt);font-size:12px;font-weight:700;padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:1.5px solid #c9d2df}
+th button{border:none;background:none;font:inherit;color:inherit;cursor:pointer}th.on{color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+th.p{background:var(--orange-pa);color:var(--orange-dk)}th.o{background:var(--navy-lt);color:var(--navy)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.p{background:#fffaf5;color:var(--orange-dk);font-weight:700}td.o{background:#f8fafd;font-weight:700}td.t{font-weight:900;font-size:15px}
+td small{color:var(--txt);font-weight:500;font-size:11px}td.mut{color:var(--txt)}
+td.nm{font-weight:700;min-width:120px}
+tr.click{cursor:pointer}tr.click:hover>td{background:var(--navy-lt)}
+tr.open>td{background:var(--navy-lt)}tr.inner>td{padding:0 0 12px 24px;background:#fbfcfe}
+tr.sub td{font-size:13px}tr.sub td.nm{font-weight:500;padding-left:32px}
+.cmp{display:flex;height:9px;border-radius:4px;overflow:hidden;background:#edf0f5}.cmp i{display:block;height:100%}
+.cmp .a{background:var(--orange)}.cmp .b{background:var(--navy)}.cmp .c{background:#aab4c3}
+.legend{font-size:12px;color:var(--txt)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:0 8px;white-space:nowrap;border:1px solid #c9d2df;color:var(--txt)}
+.tag.pour{background:var(--orange-dk);border-color:var(--orange-dk);color:#fff}.tag.other{background:var(--navy);border-color:var(--navy);color:#fff}.tag.multi{border-color:var(--orange);color:var(--orange-dk)}
+.head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.head h2{font-size:21px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:1px solid #c9d2df;background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}.seg button.on.pour{background:var(--orange-dk);border-color:var(--orange-dk)}
+.more{padding:10px;text-align:center}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px 14px;font-size:13px}
+.empty{padding:22px;color:var(--txt);text-align:center}
+.note{font-size:12px;color:var(--txt);padding:9px 16px}
+.modal{position:fixed;inset:0;background:rgba(15,36,64,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}.box{background:#fff;border-radius:12px;width:min(700px,100%);max-height:90vh;overflow:auto}
+.box header{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-weight:700;position:sticky;top:0;background:#fff}
+.box dl{display:grid;grid-template-columns:140px 1fr;padding:4px 16px 16px;font-size:13px}.box dt,.box dd{padding:7px 0;border-bottom:1px solid var(--gray)}.box dt{color:var(--txt);font-weight:600}.box dd{overflow-wrap:anywhere}
+.box h3{grid-column:1/-1;font-size:13px;padding:14px 0 4px;border-bottom:2px solid var(--navy)}
+a{color:#1d5fa8}
+@media(max-width:900px){.kpi{padding:12px}.kpi .v{font-size:30px}.hide-s{display:none}}
+@media(max-width:640px){.wrap{padding:10px}.hdr{padding:10px}.kpis{grid-template-columns:1fr;gap:8px;margin-bottom:12px}.kpi{padding:8px 14px}.tab{flex:1;padding:9px 4px;font-size:14px}th,td{padding:8px 6px}td.nm{min-width:84px}td.t{font-size:13px}.box dl{grid-template-columns:105px 1fr}}
+@media(max-width:640px){
+td small{display:block}table.cos th,table.cos td,table.trd th,table.trd td{padding:8px 4px;white-space:normal}table.cos td{font-size:13px}table.cos td.nm{min-width:0;overflow-wrap:anywhere}table.cos th button{padding:0}
+table.trd td.nm{min-width:0}table.trd .btn{padding:5px 7px;font-size:12px}
+table.stack thead{display:none}table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+table.stack tr{padding:8px 12px;border-bottom:1px solid var(--line)}table.stack td{display:flex;gap:10px;border:none;padding:1px 0;text-align:left;white-space:normal;min-width:0}
+table.stack td::before{content:attr(data-l);flex:none;width:92px;color:var(--txt);font-size:12px;font-weight:500}table.stack td>div{min-width:0}table.stack td small{display:inline}
+.rivals th,.rivals td{padding:8px 4px}.rivals>thead th{white-space:normal}.rivals td{overflow-wrap:anywhere}.rivals tr.inner>td{padding:0}.rivals table.stack td.n{text-align:left}
+}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="hdr-in">
+  <div><a href="index.html">← 공고문 대시보드</a><h1>협약사 낙찰 분석</h1></div>
+  <div class="meta"><span id="stamp"></span><button class="btn" id="reload">새로고침</button></div>
+</div></header>
+<main class="wrap">
+  <div id="banner"></div>
+  <div id="kpis"></div>
+  <nav class="tabs" id="tabs"><button class="tab" data-view="company">협약사별</button><button class="tab" data-view="rival">경쟁사별</button><button class="tab" data-view="trade">공종별</button></nav>
+  <details class="fold" id="filterBox"><summary id="filterSum">세부 필터</summary><div class="in"><div class="fgrid" id="filters"></div></div></details>
+  <div id="chips"></div>
+  <div id="view"><div class="empty">구글시트를 읽는 중입니다…</div></div>
+  <details class="fold" id="info"><summary>데이터 상태 · 검증 정보 · 전체 분류 · 업데이트 이력</summary><div class="in" id="infoBody"></div></details>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box"><header><span id="mTitle"></span><button class="btn" id="mClose">닫기</button></header><dl id="mBody"></dl></div></div>
+<script>
+'use strict';
+/* 데이터 원본은 메인 구글시트의 '분석_' 탭뿐이다. K-apt API는 호출하지 않는다. */
+const SHEET_ID='1uYftf05-dZ0VS3tPzvEV-G0fukcc8QFShXkbKMzRQ4U';
+const CACHE_KEY='partner-analysis-last-good-v2';
+const TABS={
+  summary:['분석_협력사종합',['협력사명','명단구분','입찰낙찰 건','입찰낙찰 금액','수의 건(공사,중복제외)','수의 금액','집계 범위']],
+  bids:['분석_낙찰상세',['입찰번호','협력사명','현장명','공고일','낙찰금액','공종','공고상 공법구분','공법명','공법 보유사','특허번호','실제 적용 공법']],
+  prv:['분석_수의계약',['수의계약번호','협력사명','현장명','계약일','계약금액','계약명','공법구분','중복 처리']],
+  todo:['분석_확인필요',['입찰번호','상태']],
+  log:['분석_업데이트이력',['시각','작업','결과']],
+  npour:['26년 POUR 공고문 현황',['단지명','공고일','공사명','공종상세','낙찰금액']],
+  nall:['26년 전체 공고문',['단지명','공고일','공사명','옥상방수','재도장','주차장','도로','기타']]
+};
+function parseCSV(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){r.push(c);c=''}else if(x==='\n'){r.push(c);R.push(r);r=[];c=''}else if(x!=='\r')c+=x}if(c!==''||r.length){r.push(c);R.push(r)}return R}
+const num=v=>Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''))||0;
+async function readTab(key){
+  const [name,need]=TABS[key];
+  const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error(name+' 조회 실패 HTTP '+res.status);
+  const rows=parseCSV(await res.text());const head=(rows.shift()||[]).map(h=>h.trim());
+  /* gviz는 없는 탭 이름이면 첫 탭을 돌려주므로 머리글을 반드시 확인한다 */
+  const miss=need.filter(h=>!head.includes(h));
+  if(miss.length)throw new Error(name+' 탭 형식이 다릅니다: '+miss.join(', '));
+  const keep=key==='npour'||key==='nall'?need.concat('낙찰금액'):head;
+  return rows.map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]==null?'':r[i]]).filter(([h])=>keep.includes(h))));
+}
+const trade1=s=>!s?'미분류':s.startsWith('미분류')?'미분류':s.split(':')[0];
+const group=c=>c==='POUR 단독'?'pour':c==='타공법 단독'?'other':c.startsWith('복수')?'multi':c==='일반'?'general':'unknown';
+const GROUP_LABEL={pour:'POUR',other:'타사',multi:'복수 공법',general:'일반',unknown:'미확인·기타',private:'수의계약'};
+/* 공종 = 기존 공고문 대시보드의 '공종상세'. POUR 공고 탭은 공종상세 열, 전체 공고 탭은 대분류 열에 적힌 상세값. 두 값 이상이면 각 공종에 모두 포함(기존 대시보드의 includes 기준). */
+const DASH_TRADES=['슬라브','싱글','아스콘','금속기와','PVC','재도장'];
+const tokens=v=>[...new Set(String(v||'').split(/[\s,·\/+]+/).filter(Boolean))];
+const nsite=v=>String(v||'').replace(/\(.*?\)|\[.*?\]|\s|아파트|[^가-힣A-Za-z0-9]/g,'');
+const ntitle=v=>String(v||'').replace(/재공고|긴급|[^가-힣A-Za-z0-9]/g,'');
+const ymd=v=>{const m=String(v||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''};
+function noticeIndex(rows,isPour){
+  const m=new Map();
+  for(const r of rows||[]){const k=nsite(r['단지명'])+'|'+ymd(r['공고일']);if(!m.has(k))m.set(k,[]);
+    m.get(k).push({title:ntitle(r['공사명']),amount:num(r['낙찰금액']),tk:isPour?tokens(r['공종상세']):[...new Set(['옥상방수','재도장','주차장','도로','기타'].flatMap(c=>tokens(r[c])))]})}
+  return m;
+}
+/* 같은 단지·공고일 안에서 낙찰금액 → 공사명 → 후보의 공종이 모두 같음 순으로 한 가지로 정해질 때만 연결 */
+function pickTrade(list,b,amountKey){
+  if(!list)return null;
+  const one=a=>a.length&&a.every(x=>x.tk.join()===a[0].tk.join())&&a[0].tk.length?a[0].tk:null;
+  const same=list.filter(x=>x.title===ntitle(b.title)),union=[...new Set(same.flatMap(x=>x.tk))];/* 같은 공고가 여러 행이면 공종을 합친다 */
+  return(amountKey&&one(list.filter(x=>x.amount&&x.amount===b.amount)))||one(same)||(union.length?union:null)||(amountKey?null:one(list));
+}
+function sheetTrade(v){if(!v||v.startsWith('미분류')||v==='복합공종')return null;return tokens(v.includes(':')?v.slice(v.indexOf(':')+1):v)}
+function applyTrades(bids,raw){
+  const P=noticeIndex(raw.npour,true),A=noticeIndex(raw.nall,false);
+  for(const b of bids){const k=nsite(b.site)+'|'+b.date;let src='공고 탭 공종상세',tk=pickTrade(P.get(k),b,true)||pickTrade(A.get(k),b,false);
+    if(!tk){tk=sheetTrade(b.trade);src=tk?'분석 시트의 상세값':'미확인'}
+    b.tokens=tk||['미확인'];b.trade=b.tokens.join(' · ');b.tradeSrc=src}
+}
+function build(raw){
+  const bids=raw.bids.map(r=>{const g=group(r['공고상 공법구분']);return{type:'일반 입찰',id:r['입찰번호'],company:r['협력사명'],mou:r['명단구분'],site:r['현장명'],date:r['공고일'],amount:num(r['낙찰금액']),trade:r['공종'],t1:trade1(r['공종']),cat:r['공고상 공법구분'],g,method:r['공법명'],holder:r['공법 보유사'],patent:r['특허번호'],actual:r['실제 적용 공법'],match:r['업체 매칭'],source:r['출처'],title:r['공고명'],region:r['지역']||'미확인',notice:r['공고문NO']||'',rival:g==='other'?(r['공법 보유사']||'보유사 미확인'):'',
+    check:g==='unknown'?'공법 미확인':g==='multi'?'복수 공법(실적 미귀속)':'공고문 연결',counted:true}});
+  applyTrades(bids,raw);
+  const prv=raw.prv.map(r=>{const counted=!r['중복 처리'].includes('합계 제외');return{type:'수의계약',id:r['수의계약번호'],company:r['협력사명'],mou:'',site:r['현장명'],date:r['계약일'],amount:num(r['계약금액']),trade:'미확인',tokens:['미확인'],tradeSrc:'수의계약은 계약명만 있음',cat:r['공법구분'],g:'private',method:'(미확인)',holder:'',patent:'',actual:'미확인',match:'상호 일치(동일업체 미검증)',source:'K-apt 수의계약 API',title:r['계약명'],region:r['지역']||'미확인',notice:'',rival:'',
+    check:!counted?'중복(합계 제외)':r['중복 처리'].startsWith('검토')?'수의: 중복 검토':'수의: 공법 미확인',counted}});
+  const summary=raw.summary.map(r=>({name:r['협력사명'],mou:r['명단구분'],bidN:num(r['입찰낙찰 건']),bidA:num(r['입찰낙찰 금액']),prvN:num(r['수의 건(공사,중복제외)']),prvA:num(r['수의 금액'])}));
+  const note=raw.summary[0]?raw.summary[0]['집계 범위']:'';
+  const m=note.match(/낙찰업체 확보 ([\d,]+) \/ 대상 ([\d,]+)/),w=note.match(/수의 구간 (\d+) \/ (\d+)/),u=note.match(/갱신 (\d{4}-\d\d-\d\d \d\d:\d\d)/);
+  const last=raw.log.length?raw.log[raw.log.length-1]:null;
+  const rows=bids.concat(prv);
+  const mismatch=[];
+  if(!bids.length)mismatch.push('낙찰상세가 비어 있음');
+  const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  if(sum(bids,x=>x.amount)!==sum(summary,x=>x.bidA)||bids.length!==sum(summary,x=>x.bidN))mismatch.push('낙찰상세와 협력사종합의 합계가 다름(시트 갱신 중일 수 있음)');
+  const pc=prv.filter(x=>x.counted);
+  if(sum(pc,x=>x.amount)!==sum(summary,x=>x.prvA))mismatch.push('수의계약과 협력사종합의 합계가 다름');
+  return{rows,summary,mismatch,history:raw.log.slice(-20).reverse(),todo:raw.todo.length,todoFail:raw.todo.filter(r=>r['상태']!=='미조회').length,
+    cover:m?{got:num(m[1]),all:num(m[2])}:null,win:w?{done:+w[1],all:+w[2]}:null,updated:u?u[1]:(last?last['시각']+' (이력 마지막 기록)':'확인 불가'),lastJob:last?last['작업']:''};
+}
+let DATA=null,view='company',page=0,ui={cq:'',sort:'all',limit:20,none:false,co:'',seg:'bid',rv:'',t:{},drill:null},F={company:'',rival:'',method:'',t1:'',year:'',month:'',region:'',type:'',check:'',q:'',g:''},fetchedAt='',stale='';
+async function load(){
+  const btn=document.getElementById('reload');btn.disabled=true;
+  try{
+    const keys=Object.keys(TABS),vals=await Promise.all(keys.map(readTab));
+    const raw=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));const d=build(raw);
+    if(d.mismatch.length)throw new Error(d.mismatch.join(' / '));
+    DATA=d;stale='';fetchedAt=new Date().toLocaleString('ko-KR');
+    try{localStorage.setItem(CACHE_KEY,JSON.stringify({raw,fetchedAt}))}catch(e){}
+  }catch(e){
+    if(!DATA){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY));if(c){DATA=build(c.raw);fetchedAt=c.fetchedAt}}catch(_){}}
+    stale=e.message||String(e);
+  }
+  btn.disabled=false;filtersUI();render();
+}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=v=>Math.abs(v)>=1e8?(v/1e8).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})+'억':Math.round(v/1e4).toLocaleString('ko-KR')+'만';
+const cnt=v=>v.toLocaleString('ko-KR');
+const total=a=>a.reduce((s,x)=>s+x.amount,0);
+const split=s=>String(s||'').split(' / ').filter(Boolean);
+function match(r,skip){
+  return (skip==='company'||!F.company||r.company===F.company)&&(!F.rival||r.rival===F.rival)&&(!F.method||split(r.method).includes(F.method))&&(!F.t1||r.tokens.includes(F.t1))&&(!F.year||r.date.slice(0,4)===F.year)&&(!F.month||r.date.slice(5,7)===F.month)&&(!F.region||r.region===F.region)&&(!F.type||r.type===F.type)&&(!F.check||r.check===F.check)&&(!F.g||r.g===F.g)&&(!F.q||(r.company+' '+r.site+' '+r.title+' '+r.holder+' '+r.method+' '+r.patent).toLowerCase().includes(F.q.toLowerCase()));
+}
+const filtered=()=>DATA.rows.filter(r=>match(r));
+const counted=a=>a.filter(r=>r.counted);
+const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ko'));
+const tradeKeys=a=>{const all=new Set(a.flatMap(r=>r.tokens));return DASH_TRADES.filter(t=>all.has(t)).concat([...all].filter(t=>!DASH_TRADES.includes(t)&&t!=='미확인').sort((x,y)=>x.localeCompare(y,'ko'))).concat(all.has('미확인')?['미확인']:[])};
+const FIELDS=[['company','협약사명',()=>uniq(DATA.rows.map(r=>r.company))],['rival','경쟁사명(타사 단독)',()=>uniq(DATA.rows.map(r=>r.rival))],['t1','공종(공종상세)',()=>tradeKeys(DATA.rows)],['year','연도',()=>uniq(DATA.rows.map(r=>r.date.slice(0,4)))],['month','월',()=>uniq(DATA.rows.map(r=>r.date.slice(5,7)))],['region','지역',()=>uniq(DATA.rows.map(r=>r.region))],['type','계약 유형',()=>['일반 입찰','수의계약']],['g','공법 구분',()=>Object.keys(GROUP_LABEL)]];
+function filtersUI(){
+  if(!DATA)return;
+  document.getElementById('filters').innerHTML=FIELDS.map(([k,l,opt])=>`<div><label for="f_${k}">${l}</label><select id="f_${k}" data-f="${k}"><option value="">전체</option>${opt().map(v=>`<option value="${esc(v)}"${F[k]===v?' selected':''}>${esc(k==='g'?GROUP_LABEL[v]:v)}</option>`).join('')}</select></div>`).join('')+
+  `<div><label for="f_q">현장명·특허번호 검색</label><input id="f_q" data-f="q" value="${esc(F.q)}"></div><div><label>&nbsp;</label><button class="btn" id="clear">필터 초기화</button></div>`;
+}
+const activeFilters=()=>Object.entries(F).filter(([,v])=>v).map(([k,v])=>{const f=FIELDS.find(x=>x[0]===k);return(f?f[1]:'검색')+': '+(k==='g'?GROUP_LABEL[v]:v)});
+function bannerUI(){
+  let h='';
+  if(stale)h+=`<div class="err"><b>최신 조회에 실패했습니다.</b> ${esc(stale)}<br>${DATA?'마지막으로 정상 조회한 데이터('+esc(fetchedAt)+')를 표시합니다.':'표시할 이전 데이터가 없습니다.'}</div>`;
+  const c=DATA&&DATA.cover,rate=c?(c.got/c.all*100).toFixed(1)+'%':'확인 불가';
+  if(DATA)h+=`<div class="partial"><span class="chip">부분 집계</span><div><b>전체 실적이 아닙니다.</b> 낙찰업체를 ${c?`대상 ${cnt(c.all)}건 중 ${cnt(c.got)}건(${rate})만`:'일부만'} 확인했습니다. POUR·타사 구분은 <b>공고문 기준</b>입니다.</div></div>`;
+  document.getElementById('banner').innerHTML=h;
+  document.getElementById('stamp').textContent=DATA?`수집률 ${rate} · 최종 갱신 ${DATA.updated}`:'';
+  document.getElementById('stamp').title=DATA?'마지막 정상 조회 '+fetchedAt:'';
+}
+const tag=r=>`<span class="tag ${r.g==='pour'?'pour':r.g==='other'?'other':r.g==='multi'?'multi':''}">${esc(r.g==='private'?'수의계약':GROUP_LABEL[r.g])}</span>`;
+function groupBy(a,f){const m=new Map();for(const r of a){for(const k of [].concat(f(r))){const e=m.get(k)||{key:k,n:0,amount:0,rows:[]};e.n++;e.amount+=r.amount;e.rows.push(r);m.set(k,e)}}return[...m.values()].sort((x,y)=>y.amount-x.amount)}
+const card=(title,note,body)=>`<section class="card"><h2>${title}<small>${note||''}</small></h2>${body}</section>`;
+const money=a=>a.length?`${won(total(a))} <small>${cnt(a.length)}건</small>`:'<small>–</small>';
+const bidsOf=a=>counted(a).filter(r=>r.type==='일반 입찰');
+const SEG={bid:['입찰 낙찰 전체',r=>r.type==='일반 입찰'],pour:['POUR',r=>r.g==='pour'],other:['타사',r=>r.g==='other'],etc:['그 외(복수·일반·미확인)',r=>r.type==='일반 입찰'&&r.g!=='pour'&&r.g!=='other'],private:['수의계약(별도)',r=>r.type==='수의계약']};
+const segBar=(a,seg)=>`<div class="seg">${Object.entries(SEG).map(([k,[l,f]])=>{const x=counted(a).filter(f);return`<button class="${k===seg?'on':''} ${k==='pour'?'pour':''}" data-seg="${k}" aria-pressed="${k===seg}">${l} · ${cnt(x.length)}건 ${won(total(x))}</button>`}).join('')}</div>`;
+function kpiUI(){
+  if(!DATA){document.getElementById('kpis').innerHTML='';return}
+  const bid=bidsOf(filtered()),p=bid.filter(r=>r.g==='pour'),o=bid.filter(r=>r.g==='other'),etc=bid.filter(r=>r.g!=='pour'&&r.g!=='other');
+  const k=(cls,l,a,sub,seg)=>`<button class="kpi ${cls}" data-kpi="${seg}"><span class="k">${l}</span><span class="v">${won(total(a))}</span><span class="n">${cnt(a.length)}건</span><span class="s">${sub}</span></button>`;
+  document.getElementById('kpis').innerHTML=`<div class="kpis">${k('','전체 낙찰',bid,`복수·일반·미확인 ${cnt(etc.length)}건 ${won(total(etc))} 포함 · 수의계약 제외`,'bid')}${k('pour','POUR공법 공고 낙찰',p,'공고문에 POUR 공법만 적힌 입찰','pour')}${k('other','타사 공법 공고 낙찰',o,'공고문에 타사 공법만 적힌 입찰','other')}</div>`;
+}
+const rivalCell=r=>r.g==='other'?'<b>'+esc(r.rival)+'</b>':'<small>–</small>';
+function siteTable(a,opt){
+  opt=opt||{};const size=50,pages=Math.max(1,Math.ceil(a.length/size));page=Math.max(0,Math.min(page,pages-1));
+  const s=[...a].sort((x,y)=>y.amount-x.amount||y.date.localeCompare(x.date)).slice(page*size,(page+1)*size);
+  if(!a.length)return card('현장 목록','','<div class="empty">조건에 맞는 현장이 없습니다. 미수집 데이터가 있어 실적이 없다는 뜻은 아닙니다.</div>');
+  return card('현장 목록',`${cnt(a.length)}건 · ${won(total(counted(a)))}${a.length!==counted(a).length?'(중복 제외)':''} · 금액 큰 순`,`<div class="scroll"><table class="stack"><thead><tr>${opt.noCo?'':'<th>낙찰 협약사</th>'}<th>현장명</th><th>구분</th><th>경쟁사</th><th>공종</th><th class="n">낙찰금액</th></tr></thead><tbody>${s.map(r=>`<tr class="click" tabindex="0" data-row="${DATA.rows.indexOf(r)}">${opt.noCo?'':`<td class="nm" data-l="협약사">${esc(r.company)}</td>`}<td data-l="현장명"><div>${esc(r.site)}${r.counted?'':' <small>중복(합계 제외)</small>'}</div></td><td data-l="구분">${tag(r)}</td><td data-l="경쟁사">${rivalCell(r)}</td><td data-l="공종">${esc(r.trade)}</td><td class="n t" data-l="낙찰금액">${won(r.amount)}</td></tr>`).join('')}</tbody></table></div>`+(pages>1?`<div class="pager"><button class="btn" data-page="-1"${page?'':' disabled'}>이전</button><span>${page+1} / ${pages}</span><button class="btn" data-page="1"${page<pages-1?'':' disabled'}>다음</button></div>`:''));
+}
+function monthly(a){
+  const months=uniq(a.map(r=>r.date.slice(0,7))),gs=Object.keys(GROUP_LABEL);
+  return`<div class="scroll"><table><thead><tr><th>공고월·계약월</th>${gs.map(g=>`<th class="n">${GROUP_LABEL[g]}</th>`).join('')}</tr></thead><tbody>${months.map(m=>`<tr><td>${esc(m)}</td>${gs.map(g=>`<td class="n">${money(a.filter(r=>r.date.startsWith(m)&&r.g===g))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function companyRows(a){
+  const list=groupBy(bidsOf(a),r=>r.company).map(x=>{const p=x.rows.filter(r=>r.g==='pour'),o=x.rows.filter(r=>r.g==='other');return{name:x.key,rows:x.rows,p,o,pa:total(p),oa:total(o),all:x.amount}});
+  if(ui.none&&!activeFilters().length){const seen=new Set(list.map(x=>x.name));DATA.summary.filter(s=>!seen.has(s.name)).forEach(s=>list.push({name:s.name,rows:[],p:[],o:[],pa:0,oa:0,all:0}))}
+  const key={pour:'pa',other:'oa',all:'all'}[ui.sort];
+  list.sort((x,y)=>y[key]-x[key]||y.all-x.all||x.name.localeCompare(y.name,'ko'));
+  return list.map((x,i)=>Object.assign(x,{rank:i+1}));
+}
+function companyTable(a){
+  const q=ui.cq.replace(/\s/g,'').toLowerCase();
+  const all=companyRows(a),found=q?all.filter(x=>x.name.replace(/\s/g,'').toLowerCase().includes(q)):all;
+  if(!found.length)return`<div class="empty">${q?`'${esc(ui.cq)}' 협약사의 입찰 낙찰이 현재 화면 조건에서 발견되지 않았습니다.${ui.none?'':" '낙찰 미발견 업체도 보기'를 켜고 확인해 보세요."} 실적이 없다고 확정한 것은 아닙니다.`:'조건에 맞는 데이터가 없습니다.'}</div>`;
+  const shown=found.slice(0,ui.limit),max=Math.max(1,...all.map(x=>x.all));
+  const th=(k,l,cls)=>`<th class="n ${cls} ${ui.sort===k?'on':''}"><button data-sort="${k}">${l}${ui.sort===k?' ▼':''}</button></th>`;
+  return`<div class="scroll"><table class="cos"><thead><tr><th class="hide-s">순위</th><th>협약사</th>${th('pour','POUR 낙찰금액','p')}${th('other','타사 낙찰금액','o')}${th('all','전체 낙찰금액','')}<th class="hide-s" style="width:20%">금액 비교</th></tr></thead><tbody>${shown.map(x=>`<tr class="click" tabindex="0" data-co="${esc(x.name)}"><td class="hide-s mut">${x.rank}</td><td class="nm">${esc(x.name)} ›</td><td class="n p">${money(x.p)}</td><td class="n o">${money(x.o)}</td><td class="n t">${x.rows.length?money(x.rows):'<small>미발견</small>'}</td><td class="hide-s"><div class="cmp" style="width:${x.all?Math.max(2,x.all/max*100):0}%">${x.all?`<i class="a" style="width:${x.pa/x.all*100}%"></i><i class="b" style="width:${x.oa/x.all*100}%"></i><i class="c" style="flex:1"></i>`:''}</div></td></tr>`).join('')}</tbody></table></div>${found.length>shown.length?`<div class="more"><button class="btn" data-more>더 보기 (${cnt(shown.length)} / ${cnt(found.length)}곳)</button> <button class="btn" data-more="all">전체 보기</button></div>`:`<div class="note">${cnt(found.length)}곳 모두 표시</div>`}`;
+}
+function companyDetail(a){
+  const mine=a.filter(r=>r.company===ui.co);
+  return`<div class="head"><button class="btn" data-back>← 협약사 목록</button><h2>${esc(ui.co)}</h2></div>${segBar(mine,ui.seg)}${siteTable(mine.filter(SEG[ui.seg][1]),{noCo:true})}`;
+}
+const VIEWS={
+  company(a){
+    if(ui.co)return companyDetail(a);
+    return`<div class="tools"><input class="search" id="coSearch" type="search" placeholder="협약사명 검색" aria-label="협약사명 검색" value="${esc(ui.cq)}" autocomplete="off"><label class="legend"><input type="checkbox" id="showNone"${ui.none?' checked':''}${activeFilters().length?' disabled':''}> 낙찰 미발견 업체도 보기</label></div>`+
+    card('협약사별 낙찰금액','협약사를 누르면 현장 · 금액 제목을 누르면 정렬',`<div id="coBody">${companyTable(a)}</div><div class="note legend">막대<i style="background:var(--orange)"></i>POUR<i style="background:var(--navy)"></i>타사<i style="background:#aab4c3"></i>그 외(복수·일반·미확인)<br>전체 낙찰금액은 '그 외'를 포함하므로 POUR + 타사보다 클 수 있습니다. 수의계약은 제외합니다.</div>`);
+  },
+  rival(a){
+    const o=bidsOf(a).filter(r=>r.g==='other'),list=groupBy(o,r=>r.rival);
+    if(!list.length)return card('경쟁사별','','<div class="empty">조건에 맞는 타사 낙찰이 없습니다.</div>');
+    const rows=list.map(x=>{const open=ui.rv===x.key,cos=groupBy(x.rows,r=>r.company);
+      let h=`<tr class="click ${open?'open':''}" tabindex="0" data-rv="${esc(x.key)}" aria-expanded="${open}"><td class="nm">${open?'▾':'▸'} ${esc(x.key)}</td><td class="hide-s">${esc(cos.slice(0,3).map(c=>c.key).join(', '))}${cos.length>3?` <small>외 ${cos.length-3}곳</small>`:''}</td><td class="n">${cnt(x.n)}건</td><td class="n t">${won(x.amount)}</td></tr>`;
+      if(open)h+=`<tr class="inner"><td colspan="4"><div class="scroll"><table class="stack"><thead><tr><th>낙찰 협약사</th><th>현장명</th><th>공종</th><th class="n">낙찰금액</th></tr></thead><tbody>${[...x.rows].sort((p,q)=>q.amount-p.amount).map(r=>`<tr class="click" tabindex="0" data-row="${DATA.rows.indexOf(r)}"><td class="nm" data-l="협약사">${esc(r.company)}</td><td data-l="현장명">${esc(r.site)}</td><td data-l="공종">${esc(r.trade)}</td><td class="n t" data-l="낙찰금액">${won(r.amount)}</td></tr>`).join('')}</tbody></table></div></td></tr>`;
+      return h}).join('');
+    return card('경쟁사 공법 공고를 우리 협약사가 낙찰받은 실적',`${cnt(o.length)}건 · ${won(total(o))} · 경쟁사를 누르면 현장`,`<div class="scroll"><table class="rivals"><thead><tr><th>경쟁사</th><th class="hide-s">낙찰 협약사</th><th class="n">건수</th><th class="n">낙찰금액</th></tr></thead><tbody>${rows}</tbody></table></div><div class="note">공고문에 타사 공법만 적힌 입찰입니다. 경쟁사는 공고 특허번호를 시트 '특허' 탭의 보유사와 연결한 것입니다.</div>`);
+  },
+  trade(a){
+    const bid=bidsOf(a).filter(r=>r.g==='pour'||r.g==='other'),keys=tradeKeys(bid);
+    const of=t=>bid.filter(r=>r.tokens.includes(t));
+    const max=Math.max(1,...keys.flatMap(t=>['pour','other'].map(g=>total(of(t).filter(r=>r.g===g)))));
+    const cells=t=>['pour','other'].map(g=>{const y=of(t).filter(r=>r.g===g);return`<td class="n ${g==='pour'?'p':'o'}">${y.length?`<button class="btn" data-trade="${esc(JSON.stringify({g,t}))}">${won(total(y))} <span style="white-space:nowrap">· ${cnt(y.length)}건</span></button>`:'<small>–</small>'}<div class="cmp" style="margin-top:6px"><i class="${g==='pour'?'a':'b'}" style="width:${total(y)/max*100}%"></i></div></td>`}).join('');
+    const multi=bid.filter(r=>r.tokens.length>1).length;
+    return card('공종별 POUR · 타사 비교','금액을 누르면 현장',keys.length?`<div class="scroll"><table class="trd"><thead><tr><th>공종</th><th class="n p" style="width:38%">POUR</th><th class="n o" style="width:38%">타사</th></tr></thead><tbody>${keys.map(t=>`<tr><td class="nm">${esc(t)}</td>${cells(t)}</tr>`).join('')}</tbody></table></div><div class="note">기존 공고문 대시보드의 공종상세 기준입니다. 공종이 두 개 이상인 현장(${cnt(multi)}건)은 각 공종에 모두 포함되므로 <b>공종별 금액을 더하면 합계보다 큽니다.</b> 수집 범위가 달라 점유율로 해석할 수 없습니다.</div>`:'<div class="empty">조건에 맞는 데이터가 없습니다.</div>');
+  },
+  list(a){
+    const d=ui.drill||{};let base=a;
+    if(d.t)base=base.filter(r=>r.tokens.includes(d.t));
+    return`<div class="head"><button class="btn" data-back>← 돌아가기</button><h2>${d.t?esc(d.t)+' 현장':'낙찰 현장'}</h2></div>${segBar(base,ui.seg)}${siteTable(base.filter(SEG[ui.seg][1]))}`;
+  }
+};
+function infoUI(a){
+  if(!DATA||!document.getElementById('info').open)return;
+  const c=counted(a),cv=DATA.cover,w=DATA.win,mou=DATA.summary.filter(s=>s.mou==='MOU명부'||s.mou==='카드: 협약 확인').length;
+  const line=(k,v)=>`<tr><td>${k}</td><td>${v}</td></tr>`;
+  document.getElementById('infoBody').innerHTML=`<div class="scroll"><table><tbody>
+  ${line('낙찰업체 수집률',cv?`${(cv.got/cv.all*100).toFixed(1)}% (${cnt(cv.got)} / ${cnt(cv.all)}건)`:'확인 불가')}
+  ${line('미확보',`${cnt(DATA.todo)}건 (그중 조회 실패·업체 확인 필요 ${cnt(DATA.todoFail)}건)`)}
+  ${w?line('수의계약 수집 구간',`${w.done} / ${w.all} (미완료 구간은 0건이 아님)`):''}
+  ${line('협약사 명단',`${cnt(DATA.summary.length)}곳 (MOU 명부·카드 협약 확인 ${cnt(mou)}곳) · 필터 미적용`)}
+  ${line('업체 매칭','상호 일치 기준 (동일 업체 여부 미검증)')}
+  ${line('마지막 정상 조회',esc(fetchedAt))}${line('마지막 수집 작업',esc(DATA.lastJob||'-'))}
+  </tbody></table></div><br><div class="scroll"><table><thead><tr><th>전체 분류</th><th>낙찰·계약 (현재 필터 기준)</th></tr></thead><tbody>${Object.entries(GROUP_LABEL).map(([g,l])=>line(l,money(c.filter(r=>r.g===g)))).join('')}</tbody></table></div>
+  <br><b>월별 추이</b> <span class="legend">최근 달은 개찰 전·결과 미등록이 많습니다</span>${monthly(c)}
+  <br><b>업데이트 이력</b><div class="scroll"><table><thead><tr><th>시각</th><th>작업</th><th>결과</th></tr></thead><tbody>${DATA.history.map(r=>`<tr><td>${esc(r['시각'])}</td><td>${esc(r['작업'])}</td><td>${esc(r['결과'])}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function render(){
+  bannerUI();kpiUI();
+  const cur=view==='list'?ui.back:view;
+  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===cur));
+  const af=activeFilters();
+  document.getElementById('filterSum').textContent='세부 필터'+(af.length?` (${af.length}개 적용 중)`:' (경쟁사 · 공종 · 구분 · 연도 · 월 · 지역)');
+  document.getElementById('chips').innerHTML=af.length?`<div class="chips"><b>필터 적용 중 (위 합계에도 반영)</b>${af.map(x=>`<span>${esc(x)}</span>`).join('')}<button class="btn" id="clear2">모두 해제</button></div>`:'';
+  const a=DATA?filtered():[];
+  document.getElementById('view').innerHTML=DATA?VIEWS[view](a):'<div class="empty">데이터를 불러오지 못했습니다. 잠시 후 새로고침을 눌러주세요.</div>';
+  infoUI(a);
+}
+function detail(r){
+  const sheet=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+  const dl=items=>items.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  document.getElementById('mTitle').textContent=r.site;
+  document.getElementById('mBody').innerHTML=dl([['낙찰 협약사',r.company],['낙찰 현장',r.site],['구분',GROUP_LABEL[r.g]],['경쟁사',r.g==='other'?r.rival:'–'],['공종',r.trade],['낙찰금액',r.amount.toLocaleString('ko-KR')+'원']])+
+  `<details class="more-info"><summary>근거 정보 보기</summary><dl>${dl([[r.type==='수의계약'?'계약일':'공고일',r.date],['계약 유형',r.type],['공고상 구분',r.cat],['특허번호(식별 근거)',r.patent||'–'],['특허 보유사',r.holder||'–'],['공종 출처',r.tradeSrc],['금액 주의','부가세 포함 여부 미확인'],[r.type==='수의계약'?'계약명':'공고명',r.title],['업체 매칭',r.match],['데이터 출처',r.source+' · '+(r.type==='수의계약'?'수의계약번호 ':'입찰번호 ')+r.id]])}<dt>메인 시트</dt><dd><a href="${sheet}" target="_blank" rel="noopener">시트 열기</a>${r.notice?' · 공고문 NO. '+esc(r.notice):''}</dd></dl></details>`;
+  document.getElementById('modal').classList.add('on');document.querySelector('.box').scrollTop=0;document.getElementById('mClose').focus();
+}
+const closeModal=()=>document.getElementById('modal').classList.remove('on');
+function go(v){view=v;page=0;render()}
+const toTabs=()=>{const t=document.getElementById('tabs');if(t.getBoundingClientRect().top<0||t.getBoundingClientRect().top>innerHeight*.6)t.scrollIntoView()};
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='reload'){load();return}
+  if(t.id==='mClose'||t.id==='modal'){closeModal();return}
+  if(t.id==='clear'||t.id==='clear2'){for(const k in F)F[k]='';page=0;filtersUI();render();return}
+  if(!DATA)return;
+  const q=s=>t.closest(s);let x;
+  if(x=q('[data-view]')){ui.co='';ui.drill=null;go(x.dataset.view);return}
+  if(x=q('[data-kpi]')){if(!view==='list')ui.back=view;ui.drill={};ui.seg=x.dataset.kpi;ui.co='';go('list');toTabs();return}
+  if(x=q('[data-trade]')){const d=JSON.parse(x.dataset.trade);ui.back='trade';ui.drill=d;ui.seg=d.g;go('list');toTabs();return}
+  if(x=q('[data-tt]')){ui.t[x.dataset.tt]=!ui.t[x.dataset.tt];render();return}
+  if(x=q('[data-sort]')){ui.sort=x.dataset.sort;render();return}
+  if(x=q('[data-more]')){ui.limit=x.dataset.more==='all'?1e6:ui.limit+30;document.getElementById('coBody').innerHTML=companyTable(filtered());return}
+  if(x=q('[data-co]')){ui.co=x.dataset.co;ui.seg='bid';ui.y=scrollY;go('company');toTabs();return}
+  if(x=q('[data-back]')){if(view==='list'){ui.drill=null;go(ui.back||'company')}else{ui.co='';go('company');scrollTo(0,ui.y||0)}return}
+  if(x=q('[data-seg]')){ui.seg=x.dataset.seg;page=0;render();return}
+  if(x=q('[data-page]')){page+=+x.dataset.page;render();return}
+  if(x=q('[data-row]')){detail(DATA.rows[+x.dataset.row]);return}
+  if(x=q('[data-rv]')){ui.rv=ui.rv===x.dataset.rv?'':x.dataset.rv;render();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&e.target.matches('tr.click'))e.target.click()});
+document.addEventListener('input',e=>{if(e.target.id==='coSearch'&&DATA){ui.cq=e.target.value;ui.limit=20;document.getElementById('coBody').innerHTML=companyTable(filtered())}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='showNone'){ui.none=e.target.checked;render();return}
+  const f=e.target.dataset&&e.target.dataset.f;if(f&&DATA){F[f]=e.target.value;page=0;render()}
+});
+document.getElementById('info').addEventListener('toggle',()=>{if(DATA)infoUI(filtered())});
+setInterval(()=>{if(!document.hidden&&!document.getElementById('modal').classList.contains('on')&&document.activeElement.id!=='coSearch')load()},10*60*1000);
+load();
+</script>
+</body>
+</html>
